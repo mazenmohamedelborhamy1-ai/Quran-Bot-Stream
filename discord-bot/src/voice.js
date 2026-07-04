@@ -203,23 +203,5 @@ module.exports = async (client) => {
     setTimeout(() => connectToVoice(client), 3000);
   });
 
-  client.on('voiceStateUpdate', (oldState, newState) => {
-    if (!currentConnection || !config.voiceChannelId) return;
-
-    const channelId = config.voiceChannelId;
-    const channel = client.channels.cache.get(channelId);
-    if (!channel) return;
-
-    const humanMembers = channel.members?.filter(m => !m.user.bot).size ?? 0;
-
-    if (humanMembers === 0 && isPlaying) {
-      console.log('[Voice] Channel empty - pausing playback.');
-      isPlaying = false;
-      if (currentPlayer) currentPlayer.stop(true);
-    } else if (humanMembers > 0 && !isPlaying && currentConnection) {
-      console.log('[Voice] Member joined - resuming playback.');
-      isPlaying = true;
-      playNextAyah();
-    }
-  });
+  // البوت يفضل يشغّل القرآن حتى لو الروم فاضية
 };
