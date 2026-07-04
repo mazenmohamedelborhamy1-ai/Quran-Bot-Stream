@@ -1,6 +1,7 @@
 const { Client, GatewayIntentBits, Partials } = require('discord.js');
 const config = require('./config.js');
 const { loadSrcFiles } = require('./utils/loader.js');
+require('./keepalive.js');
 
 if (!config.token) {
     console.error('[FATAL] DISCORD_TOKEN is not set. Add it to your environment secrets.');
