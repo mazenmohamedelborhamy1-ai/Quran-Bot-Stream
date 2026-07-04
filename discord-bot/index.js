@@ -1,28 +1,21 @@
-// index.js
-const { Client, GatewayIntentBits, Partials, Collection } = require('discord.js');
+const { Client, GatewayIntentBits, Partials } = require('discord.js');
 const config = require('./config.js');
-const { loadSrcFiles } = require("./utils/loader.js");
+const { loadSrcFiles } = require('./utils/loader.js');
+
+if (!config.token) {
+    console.error('[FATAL] DISCORD_TOKEN is not set. Add it to your environment secrets.');
+    process.exit(1);
+}
+
 const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildMembers,
-        GatewayIntentBits.GuildModeration,
-        GatewayIntentBits.GuildEmojisAndStickers,
-        GatewayIntentBits.GuildIntegrations,
-        GatewayIntentBits.GuildWebhooks,
-        GatewayIntentBits.GuildInvites,
         GatewayIntentBits.GuildVoiceStates,
-        GatewayIntentBits.GuildPresences,
         GatewayIntentBits.GuildMessages,
         GatewayIntentBits.GuildMessageReactions,
-        GatewayIntentBits.GuildMessageTyping,
         GatewayIntentBits.DirectMessages,
-        GatewayIntentBits.DirectMessageReactions,
-        GatewayIntentBits.DirectMessageTyping,
         GatewayIntentBits.MessageContent,
-        GatewayIntentBits.GuildScheduledEvents,
-        GatewayIntentBits.AutoModerationConfiguration,
-        GatewayIntentBits.AutoModerationExecution,
     ],
     partials: [
         Partials.User,
@@ -30,19 +23,30 @@ const client = new Client({
         Partials.GuildMember,
         Partials.Message,
         Partials.Reaction,
-        Partials.ThreadMember,
-        Partials.GuildScheduledEvent,
     ],
     presence: {
         status: 'online',
-        activities: [{ name: 'Islamic', type: 4 }]
+        activities: [{ name: '📖 القرآن الكريم', type: 4 }]
     }
 });
-process.on('unhandledRejection', (reason, promise) => {console.error('Unhandled Rejection:', reason);});process.on('uncaughtException', (err) => {console.error('Uncaught Exception:', err);});
-client.once("clientReady", () => {
-    console.log(`Logged ${client.user.tag}`);
+
+process.on('unhandledRejection', (reason) => {
+    console.error('[UnhandledRejection]', reason);
+});
+process.on('uncaughtException', (err) => {
+    console.error('[UncaughtException]', err);
+});
+
+client.once('ready', () => {
+    console.log(`[Bot] Logged in as ${client.user.tag}`);
     try {
         loadSrcFiles(client);
     } catch (err) {
-        console.error('Error loading source files:', err);}});
-client.login(config.token).catch(err => {console.error('Login failed:', err);});
+        console.error('[Bot] Error loading source files:', err);
+    }
+});
+
+client.login(config.token).catch(err => {
+    console.error('[Bot] Login failed:', err.message);
+    process.exit(1);
+});

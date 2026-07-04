@@ -1,6 +1,6 @@
 const { createQuranDesignImage } = require('../utils/designpage.js');
 const { createEmbed } = require('../utils/embedSystem.js');
-const axios = require('axios');
+const { request } = require('undici');
 const config = require('../config.js');
 
 function parseInterval(interval) {
@@ -18,29 +18,44 @@ function parseInterval(interval) {
   }
 }
 
+async function getChannel(client, channelId) {
+  let channel = client.channels.cache.get(channelId);
+  if (!channel) {
+    try {
+      channel = await client.channels.fetch(channelId);
+    } catch (err) {
+      console.error('[Page] Could not fetch channel:', channelId, err.message);
+      return null;
+    }
+  }
+  return channel;
+}
+
 async function getRandomPageAyahs() {
   const page = Math.floor(Math.random() * 604) + 1;
-  const url = `http://api.alquran.cloud/v1/page/${page}/quran-uthmani`;
-
   try {
-    const response = await axios.get(url);
-    const data = response.data.data.ayahs;
+    const { body } = await request(`http://api.alquran.cloud/v1/page/${page}/quran-uthmani`, {
+      maxRedirections: 5,
+      headersTimeout: 10000,
+      bodyTimeout: 10000,
+    });
+    const response = await body.json();
+    const data = response.data.ayahs;
     const ayahsText = data.map(a => `${a.text} (${a.surah.name}:${a.numberInSurah})`).join(' ');
-    return { text: ayahsText || 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', surah: data[0]?.surah.name || 'Unknown' };
+    return { text: ayahsText || 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', surah: data[0]?.surah.name || 'Unknown' };
   } catch (error) {
-    console.error('[Error fetching Quran page]', error);
-    return { text: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', surah: 'Unknown' };
+    console.error('[Page] Error fetching Quran page:', error.message);
+    return { text: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', surah: 'Unknown' };
   }
 }
 
 module.exports = (client) => {
-  setInterval(async () => {
-    const channel = client.channels.cache.get(config.pageChannelId);
-    if (!channel) return console.error('[Channel not found!]');
-
-    const { text, surah } = await getRandomPageAyahs();
+  async function sendPage() {
+    const channel = await getChannel(client, config.pageChannelId);
+    if (!channel) return;
 
     try {
+      const { text, surah } = await getRandomPageAyahs();
       const { attachment } = await createQuranDesignImage(text, 'القرآن', { speaker: surah });
 
       if (config.usepageEmbed) {
@@ -55,7 +70,10 @@ module.exports = (client) => {
         await channel.send({ files: [attachment] });
       }
     } catch (error) {
-      console.error('[Error sending Quran page]', error);
+      console.error('[Page] Error sending Quran page:', error.message);
     }
-  }, parseInterval(config.pageInterval));
+  }
+
+  sendPage();
+  setInterval(sendPage, parseInterval(config.pageInterval));
 };
