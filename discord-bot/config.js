@@ -2,27 +2,24 @@ module.exports = {
     token: process.env.DISCORD_TOKEN || "",
 
     //=================== اعدادات الأذكار =================//
-    channelId: '1411667296782389299',
+    channelId: '1523077879221456946',
     azkarInterval: '60s',
     useEmbed: false,
 
     //=================== اعدادات القرآن (رسائل) =================//
-    quranChannelId: '1411680053812527134',
+    quranChannelId: '1523077879221456946',
     quranInterval: '1h',
     useQuranEmbed: false,
 
     //=================== اعدادات صفحة القرآن =================//
-    pageChannelId: '1411667310225129473',
+    pageChannelId: '1523077879221456946',
     pageInterval: '60s',
     usepageEmbed: true,
 
     //=================== اعدادات الروم الصوتية للقرآن =================//
-    // ضع ID الروم الصوتية اللي عايز البوت يدخلها ويشغّل القرآن فيها
-    voiceChannelId: '',
-    // القارئ اللي عايزه (اتركه فاضي عشان يتغير تلقائياً كل مرة)
+    voiceChannelId: '1462833973729427476',
     quranReciter: 'ar.alafasy',
-    // هل يشغّل القرآن بشكل مستمر في الروم الصوتية؟
-    voiceEnabled: false,
+    voiceEnabled: true,
 
     /*
     الوقت كدا:
